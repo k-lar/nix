@@ -81,6 +81,7 @@
 
   home.sessionVariables = {
     XDG_TERMINAL_EMULATOR = "foot";
+    CHROMIUM_FLAGS = "--enable-features=Vulkan --enable-unsafe-webgpu --ozone-platform-hint=auto";
   };
 
   programs.noctalia = {
