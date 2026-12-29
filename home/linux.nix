@@ -88,10 +88,50 @@
 
   programs.noctalia = {
     enable = true;
+    package = let
+      noctalia = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    in pkgs.symlinkJoin {
+      name = "${noctalia.name}-wrapped";
+      paths = [ noctalia ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        wrapProgram "$out/bin/noctalia" --unset LD_LIBRARY_PATH
+      '';
+      inherit (noctalia) meta;
+    };
     settings = {
+      plugins.auto_update = "all";
+      plugins.source = [
+        {
+          name = "official";
+          kind = "git";
+          location = "https://github.com/noctalia-dev/official-plugins";
+          enabled = true;
+        }
+        {
+          name = "community";
+          kind = "git";
+          location = "https://github.com/noctalia-dev/community-plugins";
+          enabled = true;
+        }
+        {
+          name = "klar-maxwell";
+          kind = "git";
+          location = "https://git.k-lar.net/klar/audeze-noctalia-status.git";
+          enabled = true;
+        }
+        {
+          name = "klar-superlight";
+          kind = "git";
+          location = "https://git.k-lar.net/klar/logitech-noctalia-status.git";
+          enabled = true;
+        }
+      ];
       plugins.enabled = [
         "noctalia/screen_recorder"
         "yuuto/calculator"
+        "klar/maxwell"
+        "klar/superlight"
       ];
     };
   };
