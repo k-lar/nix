@@ -1,4 +1,11 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
+
+let
+  unstable = import inputs.unstable {
+    system = pkgs.stdenv.hostPlatform.system;
+    config.allowUnfree = true;
+  };
+in
 
 {
   imports = [
@@ -24,7 +31,7 @@
 
   programs.discord = {
     enable = true;
-    package = pkgs.discord;
+    package = unstable.discord;
     settings = {
       debugLogging = false;
       IS_MAXIMIZED = true;
