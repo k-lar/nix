@@ -37,6 +37,7 @@ in
       IS_MAXIMIZED = true;
       IS_MINIMIZED = false;
       SKIP_HOST_UPDATE = true;
+      SKIP_MODULE_UPDATE = true;
     };
   };
 
