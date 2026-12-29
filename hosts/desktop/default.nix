@@ -1,5 +1,9 @@
 { lib, inputs, pkgs, ... }:
 
+let
+  # The 4.x Maxwell implementation fixes battery query timing on the dongle.
+  maxwellControl = inputs.unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.headsetcontrol;
+in
 {
   imports = [
     ./hardware-configuration.nix
@@ -62,8 +66,23 @@
 
   # Logitech G29 wheel support
   hardware.new-lg4ff.enable = true;
-  services.udev.packages = [ pkgs.oversteer ];
+  services.udev.packages = [
+    pkgs.oversteer
+    maxwellControl
+    # Keychron V1: allow the active user to configure VIA on USB interface 01.
+    # Match the USB device and interface separately, since they are different parents.
+    (pkgs.writeTextDir "lib/udev/rules.d/70-keychron-via.rules" ''
+      SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3434", ATTRS{idProduct}=="0313", ENV{.KEYCHRON_V1}="1"
+      ENV{.KEYCHRON_V1}=="1", ATTRS{bInterfaceNumber}=="01", TAG+="uaccess"
+    '')
+    (pkgs.writeTextDir "lib/udev/rules.d/70-superlight.rules" ''
+      SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c54d|c09b", ENV{.SUPERLIGHT}="1"
+      ENV{.SUPERLIGHT}=="1", ATTRS{bInterfaceClass}=="03", ATTRS{bInterfaceProtocol}=="00", TAG+="uaccess"
+    '')
+  ];
   environment.systemPackages = with pkgs; [
+    via
+    maxwellControl
     oversteer
     gpu-screen-recorder
   ];
