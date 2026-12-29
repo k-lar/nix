@@ -25,7 +25,8 @@
   };
 
   home.packages =
-    lib.optionals (pkgs ? kvantum) [ pkgs.kvantum ]
+    [ pkgs.kdePackages.breeze-icons ]
+    ++ lib.optionals (pkgs ? kvantum) [ pkgs.kvantum ]
     ++ lib.optionals (pkgs ? kdePackages && pkgs.kdePackages ? qtstyleplugin-kvantum) [
       pkgs.kdePackages.qtstyleplugin-kvantum
     ]
@@ -63,6 +64,7 @@
   qt = {
     enable = true;
     platformTheme.name = "qtct";
+    qt6ctSettings.Appearance.icon_theme = "breeze";
     style.name = "kvantum";
   };
 
