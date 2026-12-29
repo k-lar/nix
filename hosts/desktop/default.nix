@@ -89,7 +89,16 @@ in
 
   home-manager = {
     extraSpecialArgs = { inherit inputs; };
-    backupFileExtension = "backup";
+    # Keep each displaced file beside the original, including across rebuilds.
+    backupCommand = toString (pkgs.writeShellScript "home-manager-numbered-backup" ''
+      set -eu
+      file=$1
+      n=1
+      while [[ -e "$file.bak$n" || -L "$file.bak$n" ]]; do
+        n=$((n + 1))
+      done
+      exec ${pkgs.coreutils}/bin/mv -T --update=none-fail -- "$file" "$file.bak$n"
+    '');
     useGlobalPkgs = true;
     useUserPackages = true;
     users.klar = {
